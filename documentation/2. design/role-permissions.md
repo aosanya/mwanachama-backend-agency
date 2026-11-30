@@ -395,8 +395,8 @@ The tables above leave some permissions out or give them only a paragraph. This 
 | `task.edit` | Add and change tasks, and move them between steps and backlogs | no | `taskmanager` | Create, update, place and move tasks, move one to a step, and create and delete the relationships between tasks. |
 | `backlog.manage` | Add, change and delete backlogs and their steps | no | `taskmanager` | Create, rename, archive, unarchive, delete and manage backlogs, add, rename, remove and reorder their steps, give and take access to a backlog, and set its owner group. |
 | `late_matters.read` | See the raised items past their answer time | no | `forms` | List the raised items whose answer time has passed. |
-| `rule.read` | Read rules, decisions and questions | no | `taskmanager` | Read and list rules, decisions and questions, list the issues of a rule and the rules of an issue, list the file links of a rule, the rules a decision produced and the rules that may contradict each other, and list the rules, decisions and questions that bear on a backlog. |
-| `rule.edit` | Write and change rules, decisions and questions | no | `taskmanager` | Create, update, set the status of, supersede and answer rules, decisions and questions, link a rule to an issue and unlink it, add and remove a rule's file links, and add a reach tag to a backlog. |
+| `rule.read` | Read rules, decisions and questions | no | `taskmanager` | Read and list rules, decisions and questions, list the issues of a rule and the rules of an issue, list the file links of a rule and the rules a decision produced, add a note to a rule, decision or question, list the notes on them, and list the rules, decisions and questions that bear on a backlog. |
+| `rule.edit` | Write and change rules, decisions and questions | no | `taskmanager` | Create, update, set the status of, supersede and answer rules, decisions and questions, link a rule to an issue and unlink it, add and remove a rule's file links, resolve a contradiction note, and add a reach tag to a backlog. |
 | `case.vote` | Vote on cases, see the votes and take back your own | no | `taskmanager` | Vote on a case, take the caller's own vote back, and list the votes on a case. |
 | `consent.read` | Read the consent text in force and one's own consent | no | `custody` | Read the consent text in force and the caller's own consent. |
 | `consent.give` | Agree to the consent text and withdraw | no | `custody` | Agree to the consent text in force and withdraw that agreement. |
@@ -439,11 +439,13 @@ The wording (D66): a field permission reads `Add the closing date of a tender`, 
 
 ## Rules, decisions and questions (ISS-267)
 
-Two permissions carry the twenty `taskmanager` actions that read and write rules, decisions and questions, so a role is no longer refused them unless it is owner or operator. They are read from `mwanachama-backend-taskmanager/taskmanager.operations.json`.
+Two permissions carry the twenty-three `taskmanager` actions that read and write rules, decisions and questions and the notes on them, so a role is no longer refused them unless it is owner or operator. They are read from `mwanachama-backend-taskmanager/taskmanager.operations.json`.
 
-Read, held by `rule.read`: `taskmanager.rule.read`, `list`, `issue_list`, `list_for_issue`, `file_list`, `produced_list` and `overlap_list`, and `taskmanager.backlog.rules_list`, `decisions_list` and `questions_list`.
+Read, held by `rule.read`: `taskmanager.rule.read`, `list`, `issue_list`, `list_for_issue`, `file_list`, `produced_list`, `note_add`, `note_list` and `note_list_of`, and `taskmanager.backlog.rules_list`, `decisions_list` and `questions_list`.
 
-Write, held by `rule.edit`: `taskmanager.rule.create`, `update`, `set_status`, `supersede`, `answer`, `link`, `unlink`, `file_add` and `file_remove`, and `taskmanager.backlog_tag.add`.
+Write, held by `rule.edit`: `taskmanager.rule.create`, `update`, `set_status`, `supersede`, `answer`, `link`, `unlink`, `file_add`, `file_remove` and `note_resolve`, and `taskmanager.backlog_tag.add`.
+
+`note_add` is in `rule.read`, not `rule.edit`, because the taskmanager lets anyone who can see a backlog add a note: a note changes nothing already in a record's Log, so a role that may only read rules may still say that two of them contradict each other. `note_resolve` is in `rule.edit` because settling a contradiction needs Can move on a backlog. `overlap_list` is gone from `rule.read` because the taskmanager no longer declares it; the notes replace it.
 
 The split follows the catalogue's own: a list or a read of one record is a read; a call that creates, changes, links or removes something is a write. `rule.edit` carries no read, as `task.edit` carries none of the repeating-task reads, so a role that posts rules is given both ticks. `taskmanager.backlog_tag.add` sits with the writes because it changes a backlog's reach, but not in `backlog.manage`, which also deletes backlogs and steps and would give an agent that files rules far more than it needs.
 

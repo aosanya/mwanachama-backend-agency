@@ -5,12 +5,17 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strings"
 	"testing"
 )
 
 var operationActionPattern = regexp.MustCompile(`"action":\s*"([^"]+)"`)
 
 const ownOperationsFile = "agency.operations.json"
+
+const taskmanagerOperationsFile = "taskmanager.operations.json"
+
+const taskmanagerOperationsOverrideEnv = "MWANACHAMA_TASKMANAGER_OPERATIONS"
 
 func isAnotherReposOperationsFile(path string) bool {
 	return filepath.Base(path) != ownOperationsFile
@@ -24,6 +29,10 @@ func declaredOperationActions(t *testing.T) map[string]bool {
 	}
 	if !slices.ContainsFunc(files, isAnotherReposOperationsFile) {
 		t.Skip("skipped: no operations file of another repo found at ../../*/ besides this repo's own agency.operations.json (the mwanachama container's backend repos are not on disk beside this checkout), so the actions a permission names cannot be checked against the services that declare them")
+	}
+	if override := os.Getenv(taskmanagerOperationsOverrideEnv); override != "" {
+		files = slices.DeleteFunc(files, func(f string) bool { return filepath.Base(f) == taskmanagerOperationsFile })
+		files = append(files, override)
 	}
 	out := map[string]bool{}
 	for _, f := range files {
@@ -53,4 +62,16 @@ func requirePermissionCarries(t *testing.T, code string, actions ...string) {
 			t.Errorf("%s lacks action %s, has %v", code, a, p.Actions)
 		}
 	}
+}
+
+func declaredTaskmanagerRuleActions(t *testing.T) []string {
+	t.Helper()
+	var out []string
+	for action := range declaredOperationActions(t) {
+		if strings.HasPrefix(action, "taskmanager.rule.") {
+			out = append(out, action)
+		}
+	}
+	slices.Sort(out)
+	return out
 }
