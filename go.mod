@@ -11,10 +11,20 @@ require (
 )
 
 require (
+	github.com/SherClockHolmes/webpush-go v1.4.0 // indirect
+	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
+	golang.org/x/crypto v0.31.0 // indirect
+)
+
+require (
+	github.com/aosanya/mwanachama-backend-ai v0.1.1
+	github.com/aosanya/mwanachama-backend-comm v0.1.2
+	github.com/aosanya/mwanachama-backend-forms v0.2.1
+	github.com/aosanya/mwanachama-backend-market v0.1.0
 	github.com/dustin/go-humanize v1.0.1 // indirect
 	github.com/glebarez/go-sqlite v1.21.2 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
-	github.com/google/uuid v1.6.0 // indirect
+	github.com/google/uuid v1.6.0
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/pgx/v5 v5.10.0 // indirect
